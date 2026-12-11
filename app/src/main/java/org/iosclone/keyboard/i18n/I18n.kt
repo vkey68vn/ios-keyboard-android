@@ -14,7 +14,7 @@ import java.util.concurrent.ConcurrentHashMap
 object I18n {
     /** Languages the app can be shown in (code → name in that language). */
     val LANGUAGES: List<Pair<String, String>> = listOf(
-        "en" to "English", "fr" to "Français", "es" to "Español", "de" to "Deutsch", "it" to "Italiano",
+        "vi" to "Tiếng Việt", "en" to "English", "fr" to "Français", "es" to "Español", "de" to "Deutsch", "it" to "Italiano",
         "pt" to "Português", "nl" to "Nederlands", "pl" to "Polski", "sv" to "Svenska", "nb" to "Norsk",
         "da" to "Dansk", "tr" to "Türkçe", "id" to "Bahasa Indonesia", "ru" to "Русский", "uk" to "Українська",
         "ar" to "العربية", "hi" to "हिन्दी", "th" to "ไทย", "ko" to "한국어", "ja" to "日本語", "zh" to "中文"
@@ -22,7 +22,7 @@ object I18n {
     private val CODES = LANGUAGES.map { it.first }.toSet()
 
     /** The language shown now ("en", "fr", …). */
-    @Volatile var current: String = "en"
+    @Volatile var current: String = "vi"
         private set
 
     @Volatile private var table: Map<String, String> = emptyMap()
@@ -52,7 +52,7 @@ object I18n {
     /** Loads the saved choice (call from every entry point: activities, keyboard, services). */
     fun init(context: Context) {
         val choice = context.applicationContext.getSharedPreferences("ios_keyboard_prefs", Context.MODE_PRIVATE)
-            .getString("app_language", "system")
+            .getString("app_language", "vi")
         load(context, resolve(choice))
     }
 
