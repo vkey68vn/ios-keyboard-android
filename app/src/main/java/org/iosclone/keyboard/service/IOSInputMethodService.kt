@@ -2426,6 +2426,7 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     /** Text of the sentence being typed (for inline translation). */
     // ---------------------------------------------------------------- Korean / Japanese / Chinese input
 
+    private val vietnamese = org.iosclone.keyboard.ime.VietnameseComposer()
     private val hangul = org.iosclone.keyboard.ime.HangulComposer()
     /** Japanese: romaji (and leftover kana) being typed; Chinese: pinyin letters. */
     private val reading = StringBuilder()
@@ -2434,9 +2435,9 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     @Volatile private var zhDict: org.iosclone.keyboard.ime.CjkConverter? = null
 
     private fun composerLanguage() = currentLanguage == LanguageLayout.KOREAN || currentLanguage == LanguageLayout.JAPANESE ||
-        currentLanguage == LanguageLayout.CHINESE_PINYIN
+        currentLanguage == LanguageLayout.CHINESE_PINYIN || currentLanguage == LanguageLayout.VIETNAMESE
 
-    fun isComposing() = !hangul.isEmpty || reading.isNotEmpty()
+    fun isComposing() = !vietnamese.isEmpty || !hangul.isEmpty || reading.isNotEmpty()
 
     private fun cjkDict(): org.iosclone.keyboard.ime.CjkConverter? {
         val ja = currentLanguage == LanguageLayout.JAPANESE
@@ -2485,7 +2486,11 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
         if (!composerLanguage() || text.length != 1) { if (isComposing()) resetComposition(commit = true); return false }
         val c = text[0]
         val ic = currentInputConnection ?: return false
-        if (currentLanguage == LanguageLayout.KOREAN) {
+        if (currentLanguage == LanguageLayout.VIETNAMESE) {
+            if (!vietnamese.handles(c)) { resetComposition(commit = true); return false }
+            vietnamese.input(c)
+            ic.setComposingText(vietnamese.composing, 1)
+        } else if (currentLanguage == LanguageLayout.KOREAN) {
             if (!hangul.handles(c)) { resetComposition(commit = true); return false }
             val done = hangul.input(c)
             ic.beginBatchEdit()
@@ -2506,7 +2511,11 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     private fun composeDelete(): Boolean {
         if (!isComposing()) return false
         val ic = currentInputConnection ?: return false
-        if (currentLanguage == LanguageLayout.KOREAN) {
+        if (!vietnamese.isEmpty) {
+            vietnamese.backspace()
+            ic.setComposingText(vietnamese.composing, 1)
+            if (vietnamese.isEmpty) ic.finishComposingText()
+        } else if (currentLanguage == LanguageLayout.KOREAN) {
             hangul.backspace()
             ic.setComposingText(hangul.composing, 1)
             if (hangul.isEmpty) ic.finishComposingText()
@@ -2522,6 +2531,10 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
     private fun composeEnd(space: Boolean): Boolean {
         if (!isComposing()) return false
         val ic = currentInputConnection ?: return false
+        if (!vietnamese.isEmpty) {
+            ic.commitText(vietnamese.flush() + if (space) " " else "", 1)
+            return space
+        }
         if (currentLanguage == LanguageLayout.KOREAN) {
             ic.commitText(hangul.flush() + if (space) " " else "", 1)
             return space
@@ -2547,6 +2560,10 @@ class IOSInputMethodService : InputMethodService(), KeyboardActionListener {
 
     private fun resetComposition(commit: Boolean) {
         val ic = currentInputConnection
+        if (!vietnamese.isEmpty) {
+            val t = vietnamese.flush()
+            if (commit) ic?.commitText(t, 1) else ic?.setComposingText("", 1)
+        }
         if (currentLanguage == LanguageLayout.KOREAN || !hangul.isEmpty) {
             val t = hangul.flush(); if (commit && t.isNotEmpty()) ic?.commitText(t, 1)
         }
