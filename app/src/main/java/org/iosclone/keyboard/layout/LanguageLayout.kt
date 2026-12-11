@@ -21,7 +21,8 @@ enum class LanguageLayout(val displayName: String, val localeCode: String) {
     DANISH("Danish (Dansk)", "da_DK"),
     TURKISH("Turkish (Türkçe)", "tr_TR"),
     INDONESIAN("Indonesian (Bahasa Indonesia)", "id_ID"),
-    UKRAINIAN("Ukrainian (Українська)", "uk_UA");
+    UKRAINIAN("Ukrainian (Українська)", "uk_UA"),
+    VIETNAMESE("Vietnamese (Tiếng Việt)", "vi_VN");
 
     /**
      * The keyboard's name in the app language ("Français", "Anglais (English)", "日本語 (Romaji)"…);
