@@ -268,7 +268,7 @@ object KeyboardLayoutFactory {
     private fun letterRows(language: LanguageLayout, shifted: Boolean): List<String> = when (language) {
         LanguageLayout.QWERTY, LanguageLayout.CHINESE_PINYIN, LanguageLayout.JAPANESE,
         LanguageLayout.ITALIAN, LanguageLayout.PORTUGUESE, LanguageLayout.DUTCH, LanguageLayout.POLISH,
-        LanguageLayout.INDONESIAN -> listOf("qwertyuiop", "asdfghjkl", "zxcvbnm")
+        LanguageLayout.INDONESIAN, LanguageLayout.VIETNAMESE -> listOf("qwertyuiop", "asdfghjkl", "zxcvbnm")
         LanguageLayout.QWERTZ -> listOf("qwertzuiopü", "asdfghjklöä", "yxcvbnm")
         LanguageLayout.AZERTY -> listOf("azertyuiop", "qsdfghjklm", "wxcvbn")
         LanguageLayout.SPANISH -> listOf("qwertyuiop", "asdfghjklñ", "zxcvbnm")
